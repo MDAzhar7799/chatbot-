@@ -1,10 +1,13 @@
-Flask
-transformers
-torch
-SpeechRecognition
-gTTS
-# Note: Actual marianmt models are loaded via transformers, you might not need a separate package, but including commonly used NLP packages.
-sentencepiece
-Flask-Cors
+Flask==2.3.3
+Flask-Cors==4.0.0
 Flask-SocketIO==5.3.6
-Flask-SQLAlchemy
+Flask-SQLAlchemy==3.1.1
+Werkzeug==2.3.7
+python-socketio==5.10.0
+python-engineio==4.8.0
+deep-translator==1.11.4
+SpeechRecognition==3.10.0
+gTTS==2.5.0
+sentencepiece==0.1.99
+transformers==4.35.2
+torch==2.1.1
