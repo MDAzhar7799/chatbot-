@@ -1,0 +1,10 @@
+Flask
+transformers
+torch
+SpeechRecognition
+gTTS
+# Note: Actual marianmt models are loaded via transformers, you might not need a separate package, but including commonly used NLP packages.
+sentencepiece
+Flask-Cors
+Flask-SocketIO==5.3.6
+Flask-SQLAlchemy

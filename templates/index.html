@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Dashboard</title>
+    <meta name="description" content="AI-powered chatbot with voice, multilingual translation, sentiment & intent analysis">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=6">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+</head>
+<body>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content login-modal-content">
+            <div class="login-logo">💬</div>
+            <h2>Welcome to Chatbot</h2>
+            <p>Your AI-powered multilingual assistant</p>
+            <div class="features-list">
+                <span class="feature-badge">🎙️ Voice Chat</span>
+                <span class="feature-badge">🌐 Multilingual</span>
+                <span class="feature-badge">🧠 Context-Aware</span>
+                <span class="feature-badge">📊 Sentiment Analysis</span>
+            </div>
+            <input type="text" id="login-name" placeholder="Display Name (e.g. Azhar)">
+            <input type="email" id="login-email" placeholder="Email Address">
+            <button id="login-btn">Login / Register</button>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard-container hidden" id="dashboard">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">💬</span> Chatbot
+                </div>
+            </div>
+
+            <div class="sidebar-search">
+                <input type="text" id="user-search" placeholder="🔍 Search users...">
+            </div>
+
+            <div class="sidebar-action">
+                <button id="chat-ai-btn" class="action-btn">🤖 Chat with AI</button>
+            </div>
+
+            <div class="sidebar-section-title">People</div>
+            <div class="user-list-container">
+                <ul id="user-list" class="user-list">
+                    <!-- User items injected by JS -->
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="current-user-info" id="current-user-info">
+                    <!-- User info injected by JS -->
+                </div>
+                <div class="sidebar-footer-actions">
+                    <button id="settings-btn" class="settings-btn" title="Settings">⚙️ Settings</button>
+                    <button id="logout-btn" class="logout-btn" title="Logout">🚪 Logout</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-area">
+            <!-- Chat Header -->
+            <header class="chat-header">
+                <div class="chat-header-info">
+                    <div class="chat-header-avatar" id="chat-header-avatar">🤖</div>
+                    <div>
+                        <h2 id="current-chat-title">Select a chat</h2>
+                        <span class="chat-header-status" id="chat-header-status">Online</span>
+                    </div>
+                </div>
+                <div class="chat-header-right">
+                    <!-- Language Selector - always visible as button -->
+                    <div class="lang-selector-wrap" id="lang-selector-wrap">
+                        <span class="lang-globe">🌐</span>
+                        <select id="language-select" title="Select Language">
+                            <option value="en">English</option>
+                            <option value="hi">Hindi</option>
+                            <option value="fr">French</option>
+                            <option value="es">Spanish</option>
+                            <option value="de">German</option>
+                            <option value="ar">Arabic</option>
+                            <option value="zh-CN">Chinese</option>
+                            <option value="ja">Japanese</option>
+                        </select>
+                        <span class="lang-arrow">▾</span>
+                    </div>
+                    <div class="chat-menu">
+                        <button id="chat-menu-btn" class="menu-btn" title="More options">⋮</button>
+                        <div id="chat-menu-dropdown" class="dropdown hidden">
+                            <button id="clear-chat-btn">🗑️ Clear Chat</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- NLP Analysis Bar -->
+            <div class="nlp-bar hidden" id="nlp-bar">
+                <span class="nlp-label">Intent:</span> <span class="nlp-badge intent-badge" id="nlp-intent">-</span>
+                <span class="nlp-label" style="margin-left: 10px;">Sentiment:</span> <span class="nlp-badge sentiment-badge" id="nlp-sentiment">-</span>
+                <span class="nlp-label" style="margin-left: 10px;">Lang:</span> <span class="nlp-badge lang-badge" id="nlp-lang">en</span>
+            </div>
+
+            <!-- Chat Box -->
+            <div class="chat-box" id="chat-box">
+                <div class="chat-welcome">
+                    <div class="chat-welcome-icon">💬</div>
+                    <h3>Select a conversation</h3>
+                    <p>Choose a user from the sidebar to start chatting.</p>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <footer class="chat-input-area hidden" id="chat-input-area">
+                <input type="text" id="user-input" placeholder="Type a message and hit Enter..." autocomplete="off">
+                <button id="mic-btn" class="mic-btn" title="Voice input">🎙️</button>
+                <button id="send-btn" class="send-btn" title="Send message">➤</button>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-content settings-modal-content">
+            <div class="settings-header">
+                <span class="settings-icon">⚙️</span>
+                <h2>Settings</h2>
+                <p class="settings-subtitle">Customize your chat experience</p>
+            </div>
+            
+            <div class="setting-group">
+                <label>🎨 Chat Background Color</label>
+                <div class="color-picker-wrap">
+                    <input type="color" id="bg-color-picker" value="#090d16">
+                    <div class="color-presets">
+                        <span class="color-preset" style="background:#090d16" data-color="#090d16" title="Deep Space"></span>
+                        <span class="color-preset" style="background:#0f172a" data-color="#0f172a" title="Dark Blue"></span>
+                        <span class="color-preset" style="background:#14532d" data-color="#14532d" title="Forest"></span>
+                        <span class="color-preset" style="background:#1e1b4b" data-color="#1e1b4b" title="Indigo"></span>
+                        <span class="color-preset" style="background:#450a0a" data-color="#450a0a" title="Dark Red"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-actions">
+                <button id="save-settings-btn">💾 Save Settings</button>
+                <button id="close-settings-btn" class="secondary-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=6"></script>
+</body>
+</html>
