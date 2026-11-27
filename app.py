@@ -7,17 +7,27 @@ from database.models import db, User, Message
 from sqlalchemy import or_, and_
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'secret!'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(os.path.dirname(os.path.abspath(__file__)), 'database', 'chat_history.db')
+app.config['SECRET_KEY'] = 'azhar-talk-secret-2024!'
+
+# On Vercel the project filesystem is read-only — use /tmp for SQLite
+if os.environ.get('VERCEL'):
+    DB_PATH = '/tmp/chat_history.db'
+else:
+    _db_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'database')
+    os.makedirs(_db_dir, exist_ok=True)
+    DB_PATH = os.path.join(_db_dir, 'chat_history.db')
+
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + DB_PATH
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = False  # allow http on local
 
 db.init_app(app)
-CORS(app)
-socketio = SocketIO(app, cors_allowed_origins="*")
+CORS(app, supports_credentials=True)
+socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 
 # Create tables
 with app.app_context():
-    os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'database'), exist_ok=True)
     db.create_all()
 
 chatbot_controller = ChatbotController()
