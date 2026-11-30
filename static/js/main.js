@@ -44,6 +44,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const colorPresets = document.querySelectorAll('.color-preset');
 
     // ===== 1. AUTHENTICATION =====
+    let authMode = 'login';
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const loginError = document.getElementById('login-error');
+    const FULL_EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+    const showLoginError = (msg) => {
+        if (!loginError) return alert(msg);
+        loginError.textContent = msg;
+        loginError.classList.remove('hidden');
+    };
+
+    const clearLoginError = () => {
+        if (loginError) {
+            loginError.textContent = '';
+            loginError.classList.add('hidden');
+        }
+    };
+
+    const setAuthMode = (mode) => {
+        authMode = mode;
+        clearLoginError();
+        if (tabLogin && tabRegister) {
+            tabLogin.classList.toggle('active', mode === 'login');
+            tabRegister.classList.toggle('active', mode === 'register');
+        }
+        loginBtn.textContent = mode === 'register' ? 'Create / Register' : 'Login';
+    };
+
+    tabLogin?.addEventListener('click', () => setAuthMode('login'));
+    tabRegister?.addEventListener('click', () => setAuthMode('register'));
+    [loginName, loginEmail].forEach(el => el?.addEventListener('input', clearLoginError));
+
     const checkAuth = async () => {
         try {
             const res = await fetch('/api/me');
@@ -56,19 +89,39 @@ document.addEventListener('DOMContentLoaded', () => {
     checkAuth();
 
     loginBtn.addEventListener('click', async () => {
+        clearLoginError();
         const name = loginName.value.trim();
-        const email = loginEmail.value.trim();
-        if (!name || !email) return alert('Please enter both your name and email.');
-        const res = await fetch('/api/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, email })
-        });
-        if (res.ok) {
-            currentUser = await res.json();
-            enterDashboard();
-        } else {
-            alert('Login failed. Please try again.');
+        const email = loginEmail.value.trim().toLowerCase();
+
+        if (name.length < 2) {
+            return showLoginError('Please enter your full name (at least 2 characters).');
+        }
+        if (!FULL_EMAIL_REGEX.test(email)) {
+            return showLoginError('Please enter a valid full email ID (e.g. azhar@gmail.com).');
+        }
+
+        loginBtn.disabled = true;
+        const prevLabel = loginBtn.textContent;
+        loginBtn.textContent = authMode === 'register' ? 'Creating account...' : 'Logging in...';
+
+        try {
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, mode: authMode })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+                currentUser = data;
+                enterDashboard();
+            } else {
+                showLoginError(data.error || 'Login failed. Please try again.');
+            }
+        } catch (e) {
+            showLoginError('Network error. Please check your connection and try again.');
+        } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = prevLabel;
         }
     });
 

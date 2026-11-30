@@ -1,4 +1,5 @@
 import os
+import re
 from flask import Flask, render_template, request, jsonify, session
 from flask_socketio import SocketIO, emit, join_room
 from chatbot.chatbot import ChatbotController
@@ -36,21 +37,41 @@ chatbot_controller = ChatbotController()
 def index():
     return render_template('index.html')
 
+EMAIL_REGEX = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
+
 @app.route('/api/login', methods=['POST'])
 def login():
-    data = request.json
-    email = data.get('email')
-    name = data.get('name')
-    
-    if not email or not name:
-        return jsonify({'error': 'Email and Name required'}), 400
-        
+    data = request.json or {}
+    email = (data.get('email') or '').strip().lower()
+    name = (data.get('name') or '').strip()
+    mode = (data.get('mode') or 'auto').strip().lower()
+
+    if len(name) < 2:
+        return jsonify({'error': 'Please enter your full name (at least 2 characters).'}), 400
+    if not EMAIL_REGEX.match(email):
+        return jsonify({'error': 'Please enter a valid full email ID (e.g. azhar@gmail.com).'}), 400
+
     user = User.query.filter_by(email=email).first()
-    if not user:
+
+    if mode == 'register':
+        if user:
+            return jsonify({'error': 'This email is already registered. Please switch to Login.'}), 409
         user = User(email=email, name=name)
         db.session.add(user)
         db.session.commit()
-    
+    elif mode == 'login':
+        if not user:
+            return jsonify({'error': 'No account found with this email. Please create/register an account first.'}), 404
+        if user.name.strip().lower() != name.lower():
+            return jsonify({'error': 'Full name does not match the registered email ID.'}), 401
+    else:
+        if not user:
+            user = User(email=email, name=name)
+            db.session.add(user)
+            db.session.commit()
+        elif user.name.strip().lower() != name.lower():
+            return jsonify({'error': 'This email is already registered under a different name.'}), 401
+
     session['user_id'] = user.id
     return jsonify({'id': user.id, 'name': user.name, 'email': user.email, 'bg_color': user.bg_color})
 
@@ -60,6 +81,9 @@ def get_me():
     if not user_id:
         return jsonify({'error': 'Not logged in'}), 401
     user = User.query.get(user_id)
+    if not user:
+        session.pop('user_id', None)
+        return jsonify({'error': 'Not logged in'}), 401
     return jsonify({'id': user.id, 'name': user.name, 'email': user.email, 'bg_color': user.bg_color})
 
 @app.route('/api/logout', methods=['POST'])

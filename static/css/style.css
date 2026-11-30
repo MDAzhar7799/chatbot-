@@ -108,7 +108,47 @@ body {
 }
 .modal-content input:focus { outline: none; border-color: var(--primary); }
 
-.modal-content button:not(.secondary-btn) {
+.auth-tabs {
+    display: flex;
+    gap: 8px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+}
+.auth-tab {
+    flex: 1;
+    padding: 9px 12px;
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+.auth-tab.active {
+    background: var(--primary);
+    color: white;
+}
+.auth-tab:hover:not(.active) {
+    color: var(--text);
+}
+
+.login-error {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.modal-content button:not(.secondary-btn):not(.auth-tab) {
     width: 100%; padding: 13px;
     background: var(--primary);
     color: white; border: none;
@@ -117,7 +157,7 @@ body {
     cursor: pointer; margin-bottom: 10px;
     transition: background var(--transition), transform 0.1s;
 }
-.modal-content button:not(.secondary-btn):hover { background: var(--primary-hover); }
+.modal-content button:not(.secondary-btn):not(.auth-tab):hover { background: var(--primary-hover); }
 .modal-content button:not(.secondary-btn):active { transform: scale(0.98); }
 .modal-content .secondary-btn {
     width: 100%; padding: 12px;
